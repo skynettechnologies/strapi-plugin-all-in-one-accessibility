@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.4
+
+### Fixed
+
+- Exact position set to "To the left" or "To the top" with 0 px showed "To the right" / "To the bottom"
+  after a reload, and saving again moved the widget to the right / bottom. The API stores the unused
+  side as null and 0 px as 0; a side that holds 0 while the other side is empty now loads as the chosen
+  side. Applies to the desktop position and the widget position for mobile. Offsets above 0 load as before.
+
 ## 1.1.3
 
 ### Changed
