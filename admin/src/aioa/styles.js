@@ -81,6 +81,7 @@ export const aioaStyles = `
 .aioa-plugin .aioa-upgrade h2 { margin: 10px 0 3px; font-size: 23px; font-weight: 700; }
 .aioa-plugin .aioa-upgrade-tag { display: inline-flex; align-items: center; gap: 7px; padding: 2px 9px; border-radius: 5px; font-size: 12.5px; font-weight: 600; background: rgba(255, 255, 255, .14); color: #f0e8ff; }
 .aioa-plugin .aioa-upgrade-tag i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+.aioa-plugin .aioa-upgrade-tag.is-expired i { background: #fbbf24; }
 .aioa-plugin .aioa-upgrade-points { display: flex; flex-wrap: wrap; gap: 5px 20px; margin: 12px 0 0; padding: 0; list-style: none; font-weight: 600; }
 .aioa-plugin .aioa-upgrade-points li { display: flex; align-items: center; gap: 7px; }
 .aioa-plugin .aioa-upgrade-points li::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; background: rgba(255, 255, 255, .2) var(--check-white) center / 11px no-repeat; }

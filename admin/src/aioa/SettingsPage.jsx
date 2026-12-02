@@ -53,7 +53,8 @@ export const SettingsPage = () => {
   const [error, setError] = useState({ title: '', message: '', retry: true });
   const [domain, setDomain] = useState(null); // null until resolved; '' = none found
   const [admin, setAdmin] = useState({}); // signed-in admin's first / last name and email (Upgrade links)
-  const [isPaid, setIsPaid] = useState(false);
+  const [isPaid, setIsPaid] = useState(false); // paid and not expired
+  const [planExpired, setPlanExpired] = useState(false); // paid plan expired: shown like the free plan
   const [form, setForm] = useState(appearanceDefaults);
   const [paid, setPaid] = useState(paidDefaults);
   const [dirty, setDirty] = useState(false);
@@ -66,7 +67,6 @@ export const SettingsPage = () => {
   const registerSentRef = useRef(false); // registerDomain was requested on this page
   const euRequestRef = useRef(null); // the one ipapi.co request of this page
   const scoreLoadedRef = useRef(false); // the score is shown or loading
-  const dashboardRef = useRef({ request: null, link: '', failure: null });
 
   /* ---------- Toasts (Strapi notifications) ---------- */
 
@@ -88,27 +88,7 @@ export const SettingsPage = () => {
     setView('error');
   }, []);
 
-  /* ---------- Dashboard link (paid plans, once per page load) ---------- */
-
-  const loadDashboard = useCallback(
-    (website) => {
-      const state = dashboardRef.current;
-      if (state.request) return;
-      state.request = api.route('getDashboardLink', { url: website }).then((result) => {
-        const value = result && result.link;
-        // Only ever open an https link
-        if (!value || !/^https:\/\//i.test(value)) {
-          throw new Error((result && result.error) || 'Unable to load the dashboard link.');
-        }
-        state.link = value;
-        return value;
-      });
-      state.request.catch((err) => {
-        state.failure = err;
-      });
-    },
-    [api],
-  );
+  /* ---------- Dashboard button (paid plans) ---------- */
 
   /** Point a tab at the link; when the browser blocked the tab, offer the link in a notification */
   const openIn = useCallback(
@@ -117,7 +97,7 @@ export const SettingsPage = () => {
         win.opener = null;
         win.location.href = url;
       } else {
-        toast('success', 'Your dashboard link is ready', 'Your browser blocked the new tab.', {
+        toast('success', 'Your dashboard is ready to open', 'Your browser blocked the new tab.', {
           href: url,
           label: 'Open dashboard',
         });
@@ -126,27 +106,16 @@ export const SettingsPage = () => {
     [toast],
   );
 
-  const dashboardError = useCallback(
-    (err) => {
-      const reason = err instanceof RouteError ? errorText(err) : (err && err.message) || '';
-      toast('error', 'Could not open the dashboard', (reason ? reason + ' ' : '') + 'Reload the page to try again.');
-    },
-    [toast],
-  );
-
+  /**
+   * The dashboard sign-in link is asked for only when "Dashboard" is clicked, on every click,
+   * never when the page loads (reference: assets/js/dashboard.js). The reference's server
+   * versions open a GET redirect route in the new tab; in Strapi the plugin routes need the
+   * admin's token, which a new tab can't send, so the link is asked for through the
+   * authenticated route (as in the reference's HTML version) while the new tab, opened inside
+   * the click so popup blockers allow it, says "Opening…".
+   */
   const openDashboard = useCallback(() => {
-    const state = dashboardRef.current;
-    if (state.link) {
-      openIn(window.open('', '_blank'), state.link);
-      return;
-    }
-    if (state.failure || !state.request) {
-      dashboardError(state.failure);
-      return;
-    }
-
-    // Still loading: open the tab now (inside the click, so popup blockers allow it)
-    // and point it at the link when the request that is already running finishes
+    if (dashboardBusy || !domain) return;
     const win = window.open('', '_blank');
     if (win) {
       try {
@@ -159,14 +128,23 @@ export const SettingsPage = () => {
       }
     }
     setDashboardBusy(true);
-    state.request
-      .then((url) => openIn(win, url))
+    api
+      .route('getDashboardLink', { url: domain })
+      .then((result) => {
+        const link = result && result.link;
+        // Only ever open an https link
+        if (!link || !/^https:\/\//i.test(link)) {
+          throw new Error((result && result.error) || 'Unable to load the dashboard link.');
+        }
+        openIn(win, link);
+      })
       .catch((err) => {
         if (win && !win.closed) win.close();
-        dashboardError(err);
+        const reason = err instanceof RouteError ? errorText(err) : (err && err.message) || '';
+        toast('error', 'Could not open the dashboard', (reason ? reason + ' ' : '') + 'Please try again.');
       })
       .finally(() => setDashboardBusy(false));
-  }, [dashboardError, openIn]);
+  }, [api, dashboardBusy, domain, openIn, toast]);
 
   /* ---------- Registration (at most once) ---------- */
 
@@ -208,18 +186,21 @@ export const SettingsPage = () => {
     (result, website) => {
       storage.remove(STORAGE_REGISTERED + website); // registered: nothing left to wait for
 
-      const paidPlan = parseInt(result.is_free_widget, 10) !== 1;
+      // An expired paid plan keeps is_free_widget = 0; the server adds plan_expired from
+      // check-website, and the page then shows the website like the free plan
+      // (upgrade banner with the expired texts, paid tabs locked, Paid Features not saved)
+      const expired = [true, 1, '1', 'true'].includes(result.plan_expired);
+      const paidPlan = parseInt(result.is_free_widget, 10) !== 1 && !expired;
       setForm(appearanceFrom(result));
       setPaid(paidFrom(result));
+      setPlanExpired(expired);
       setIsPaid(paidPlan);
       openTabForPlan(paidPlan);
       setDirty(false);
       setView('settings');
-
-      // Paid plan: load the Dashboard link now, so the button opens it without waiting
-      if (paidPlan) loadDashboard(website);
+      // The Dashboard sign-in link is asked for only when the button is clicked (openDashboard)
     },
-    [loadDashboard, openTabForPlan],
+    [openTabForPlan],
   );
 
   const loadSettings = useCallback(
@@ -416,7 +397,7 @@ export const SettingsPage = () => {
               {isPaid ? (
                 <PaidBanner onDashboard={openDashboard} busy={dashboardBusy} />
               ) : (
-                <UpgradeBanner upgradeHref={upgradeHref} />
+                <UpgradeBanner upgradeHref={upgradeHref} expired={planExpired} />
               )}
               <SiteLine domain={domain} />
 
@@ -455,6 +436,7 @@ export const SettingsPage = () => {
                     onLinkBlur={onLinkBlur}
                     preview={preview}
                     upgradeHref={upgradeHref}
+                    expired={planExpired}
                   />
                 </div>
 
@@ -466,7 +448,13 @@ export const SettingsPage = () => {
                   tabIndex={0}
                   hidden={tab !== 'score'}
                 >
-                  <ScoreTab locked={!isPaid} score={score} onRetry={() => loadScore(true)} upgradeHref={upgradeHref} />
+                  <ScoreTab
+                    locked={!isPaid}
+                    score={score}
+                    onRetry={() => loadScore(true)}
+                    upgradeHref={upgradeHref}
+                    expired={planExpired}
+                  />
                 </div>
 
                 {/* Save bar: Appearance Design, and Paid Features on a paid plan */}

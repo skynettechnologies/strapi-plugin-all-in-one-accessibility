@@ -73,14 +73,16 @@ export const useInert = (locked) => {
 };
 
 /** Free plan overlay over a paid tab (reference: views/partials/lock.ejs) */
-export const LockOverlay = ({ lockId, center, upgradeHref }) => (
+export const LockOverlay = ({ lockId, center, upgradeHref, expired }) => (
   <div className={`aioa-lock${center ? ' is-center' : ''}`}>
     <div className="aioa-lock-card" role="group" aria-labelledby={`${lockId}-text`}>
       <span className="aioa-lock-icon" aria-hidden="true">
         <LockIcon />
       </span>
       <p className="aioa-lock-text" id={`${lockId}-text`}>
-        Try a 10-day free trial to view all 90+ features.
+        {expired
+          ? 'Your paid plan has expired. Upgrade to view all 100+ features again.'
+          : 'Try a 10-day free trial to view all 100+ features.'}
       </p>
       <a href={upgradeHref} target="_blank" rel="noopener noreferrer" className="aioa-btn aioa-btn-primary">
         Upgrade to Paid Plan

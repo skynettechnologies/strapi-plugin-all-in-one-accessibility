@@ -12,9 +12,6 @@ export const AIOA_PLATFORM = 'Strapi';
 // User-Agent of the server's API calls: the API firewall rejects requests without one (HTTP 406)
 export const AIOA_USER_AGENT = 'AIOA-Settings/1.0';
 
-// Settings endpoint the widget itself reads; it returns the widget position for mobile
-export const AIOA_WIDGET_SETTINGS_API = 'https://freeada.skynettechnologies.com/api/widget-settings';
-
 // Plan details of a website: "manage_domain" (dashboard sign-in link) and "alt_count"
 // (Alt Text Remediated image counts). POST "domain" (plain).
 export const AIOA_CHECK_WEBSITE_API = 'https://ada.skynettechnologies.us/check-website';

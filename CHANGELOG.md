@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.5
+
+Synced with the latest All in One Accessibility reference.
+
+### Changed
+
+- One API call fewer: `widget-settings` now returns the widget position for mobile itself, so the
+  widget's own settings endpoint (`freeada.skynettechnologies.com`) is no longer called. The Strapi
+  server no longer needs to reach that host.
+- Dashboard button: the dashboard sign-in link is asked for only when the button is clicked, on every
+  click, and no longer when the page loads.
+- The free plan texts now say 100+ premium features (was 90+).
+
+### Fixed
+
+- Expired paid plans no longer show the paid features. `widget-settings` keeps `is_free_widget = 0`
+  after a paid plan expires; the server now asks `check-website` and adds `plan_expired`. An expired
+  plan is shown like the free plan (Paid Features and Accessibility Score locked, Paid Features not
+  saved), with "Paid plan expired" texts on the banner (amber dot, no free trial line) and on the locks.
+- Exact position direction after a refresh: now uses the reference's own rule (same results as 1.1.4).
+
 ## 1.1.4
 
 ### Fixed

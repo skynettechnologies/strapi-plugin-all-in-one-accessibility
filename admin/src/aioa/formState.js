@@ -62,16 +62,19 @@ export const appearanceDefaults = () => ({
 });
 
 /**
- * Which side of an axis holds the saved offset: right / left, or bottom / top.
- * Only the chosen side is saved; the other one is sent empty. An offset above 0 decides.
- * With 0 on both, the side that holds a value (0) while the other one is empty wins, so
- * "To the left, 0 px" loads as left instead of falling back to right.
- * @returns true for the second side (left / top)
+ * Side of one axis an exact offset was saved on (reference: AIOA.util.firstSide): true for the
+ * first side (right / bottom), false for the second (left / top). The API keeps a saved 0 as 0
+ * and stores the side that was not chosen as null, so "To the left, 0 px" is told apart from
+ * nothing saved: a value above 0 wins first (the first side when both have one), then a side
+ * saved as 0. Nothing saved: the first side.
  */
-const secondSide = (first, second) => {
-  if (wholeNumber(first, 0) > 0) return false;
-  if (wholeNumber(second, 0) > 0) return true;
-  return isSet(second) && !isSet(first);
+const firstSide = (first, second) => {
+  const a = wholeNumber(first, null);
+  const b = wholeNumber(second, null);
+  if (a > 0) return true;
+  if (b > 0) return false;
+  if (a === 0) return true;
+  return b !== 0;
 };
 
 /** API settings -> Appearance Design form (reference: settingsFrom + fill) */
@@ -79,9 +82,10 @@ export const appearanceFrom = (result) => {
   const r = result || {};
   const color = parseHex(r.widget_color_code || '#' + DEFAULT_COLOR) || DEFAULT_COLOR;
 
-  // Exact offsets: right wins over left, bottom wins over top (see secondSide for 0 px)
-  const toLeft = secondSide(r.widget_position_right, r.widget_position_left);
-  const toTop = secondSide(r.widget_position_bottom, r.widget_position_top);
+  // Exact offsets: the saved side of each axis, also when it was saved as 0 (firstSide).
+  // Right wins over left and bottom over top; nothing saved: To the right / To the bottom, 0 px.
+  const toLeft = !firstSide(r.widget_position_right, r.widget_position_left);
+  const toTop = !firstSide(r.widget_position_bottom, r.widget_position_top);
   const x = wholeNumber(toLeft ? r.widget_position_left : r.widget_position_right, 0);
   const y = wholeNumber(toTop ? r.widget_position_top : r.widget_position_bottom, 0);
   const xDir = toLeft ? X_LEFT : X_RIGHT;
@@ -248,7 +252,7 @@ export const paidFrom = (result) => {
   if (isSet(r.widget_position_horizontal_center_offset_mobile)) {
     paid.mxDir = 'center';
     paid.mx = axisValue(r.widget_position_horizontal_center_offset_mobile);
-  } else if (secondSide(r.widget_position_right_mobile, r.widget_position_left_mobile)) {
+  } else if (!firstSide(r.widget_position_right_mobile, r.widget_position_left_mobile)) {
     paid.mxDir = 'left';
     paid.mx = axisValue(r.widget_position_left_mobile);
   } else {
@@ -256,8 +260,8 @@ export const paidFrom = (result) => {
     paid.mx = axisValue(r.widget_position_right_mobile);
   }
 
-  // Vertical: bottom wins over top (see secondSide for 0 px)
-  if (secondSide(r.widget_position_bottom_mobile, r.widget_position_top_mobile)) {
+  // Vertical: the saved side, also when it was saved as 0 (firstSide: bottom wins over top)
+  if (!firstSide(r.widget_position_bottom_mobile, r.widget_position_top_mobile)) {
     paid.myDir = 'top';
     paid.my = axisValue(r.widget_position_top_mobile);
   } else {

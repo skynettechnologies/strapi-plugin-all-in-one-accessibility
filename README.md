@@ -91,7 +91,7 @@ English (USA), English (UK), English (Australian), English (Canadian), English (
 
 - Strapi 5
 - A Node.js version supported by your Strapi 5 release (the plugin's server part uses Node's built-in `fetch`)
-- Outbound HTTPS from the Strapi server to `ada.skynettechnologies.us`, `freeada.skynettechnologies.com` and `skynetaccessibilityscan.com`
+- Outbound HTTPS from the Strapi server to `ada.skynettechnologies.us` and `skynetaccessibilityscan.com`
 
 - Tested and verified on Strapi 5.62.0
 

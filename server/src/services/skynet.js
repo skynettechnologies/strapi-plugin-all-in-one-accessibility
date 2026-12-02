@@ -11,19 +11,6 @@
  */
 import * as config from '../constants';
 
-// Widget position for mobile (Paid Features): missing from widget-settings, see withMobileFields()
-const MOBILE_FIELDS = [
-  'is_mobile_position',
-  'is_widget_custom_position_mobile',
-  'widget_position_mobile',
-  'widget_position_top_mobile',
-  'widget_position_bottom_mobile',
-  'widget_position_left_mobile',
-  'widget_position_right_mobile',
-  'widget_position_vertical_center_offset_mobile',
-  'widget_position_horizontal_center_offset_mobile',
-];
-
 // Website host: a domain name such as "example.com", or "localhost". Same rule as the admin page.
 const DOMAIN_RE = /^(?:localhost|(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/;
 
@@ -116,8 +103,11 @@ async function registerDomain(req) {
 }
 
 /**
- * Dashboard sign-in link of a paid plan: "manage_domain" from check-website.
- * Only the link is passed on; api_key and the rest stay on the server. Never log it.
+ * "Dashboard" button: the dashboard sign-in link, "manage_domain" from check-website.
+ * Asked for only when the button is clicked, never when the page loads (reference: the HTML
+ * version's getDashboardLink; the server versions' openDashboard redirect can't be used in
+ * Strapi, see SettingsPage.jsx). Only the link is passed on; api_key and the rest of
+ * check-website stay on the server. Never log it. Only https links are passed on.
  * @returns {link} | {error}
  */
 async function getDashboardLink(req) {
@@ -132,7 +122,7 @@ async function getDashboardLink(req) {
   }
 
   const link = toStr(res.manage_domain);
-  if (!/^https:\/\//i.test(link)) {
+  if (!/^https:\/\/\S+$/i.test(link)) {
     return { error: 'No dashboard link was found for ' + url + '.' };
   }
   return { link };
@@ -225,31 +215,30 @@ async function getSettingsData(url) {
   if (isEmpty(data) || typeof data !== 'object' || Array.isArray(data)) {
     return null;
   }
-  return withMobileFields(url, data);
+  return withPlanStatus(url, data);
 }
 
 /**
- * Add the widget position for mobile to the settings of a paid plan. widget-settings leaves
- * these fields out; the widget's own settings endpoint returns them. Fields widget-settings
- * already sent win. When the call fails the settings are returned as they are.
+ * Add plan_expired (true / false) to the settings of a paid plan. widget-settings keeps
+ * is_free_widget = 0 after a paid plan expires; check-website says plan_status "expired"
+ * (status 3). The page then shows the website like the free plan. Only plan_expired is
+ * passed on: check-website also holds the dashboard links and the api_key.
+ * When check-website can't be reached or has no plan status, the plan stays paid.
+ * (widget-settings now returns the widget position for mobile itself, so the widget's own
+ * settings endpoint, freeada.skynettechnologies.com, is no longer called.)
  */
-async function withMobileFields(url, data) {
-  // Same rule as the page: anything but is_free_widget = 1 is a paid plan
+async function withPlanStatus(url, data) {
   if (toInt(data.is_free_widget) === 1) {
     return data;
   }
 
-  const res = await post(config.AIOA_WIDGET_SETTINGS_API, { website_url: url });
-  const widget = res ? res.Data : null;
-  if (!isObject(widget)) {
-    return data;
-  }
-
-  for (const field of MOBILE_FIELDS) {
-    if (!Object.hasOwn(data, field) && Object.hasOwn(widget, field)) {
-      data[field] = widget[field];
-    }
-  }
+  const res = await post(config.AIOA_CHECK_WEBSITE_API, { domain: url });
+  data.plan_expired =
+    res !== null &&
+    (String(res.plan_status ?? '')
+      .trim()
+      .toLowerCase() === 'expired' ||
+      toInt(res.status) === 3);
   return data;
 }
 

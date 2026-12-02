@@ -19,23 +19,33 @@ export const Header = () => (
   </header>
 );
 
-/** Free plan: purple "Upgrade to Paid Plan" banner */
-export const UpgradeBanner = ({ upgradeHref }) => (
+/**
+ * Free plan: purple "Upgrade to Paid Plan" banner. An expired paid plan gets the same banner with
+ * "Paid plan expired" texts (amber dot) and without the 10-day free trial line (reference: plan.js).
+ */
+export const UpgradeBanner = ({ upgradeHref, expired }) => (
   <section id="free_plan_upgrade_block" className="aioa-upgrade" aria-labelledby="upgrade-title">
     <svg className="aioa-upgrade-watermark" viewBox="0 0 69 69" fill="#fff" aria-hidden="true" focusable="false">
       <path d={LOGO_PATH} />
     </svg>
     <div className="aioa-upgrade-head">
       <div className="aioa-upgrade-intro">
-        <p className="aioa-upgrade-tag">
+        <p className={`aioa-upgrade-tag${expired ? ' is-expired' : ''}`}>
           <i aria-hidden="true" />
-          Free plan active
+          {expired ? 'Paid plan expired' : 'Free plan active'}
         </p>
-        <h2 id="upgrade-title">With 24 Features</h2>
-        <p>
-          Upgrade to unlock <strong>90+ Premium Accessibility Features</strong> and make your website even more
-          inclusive.
-        </p>
+        <h2 id="upgrade-title">{expired ? 'Your paid plan has expired' : 'With 24 Features'}</h2>
+        {expired ? (
+          <p>
+            Upgrade again to unlock <strong>100+ Premium Accessibility Features</strong>. Paid Features and
+            Accessibility Score are locked until then.
+          </p>
+        ) : (
+          <p>
+            Upgrade to unlock <strong>100+ Premium Accessibility Features</strong> and make your website even more
+            inclusive.
+          </p>
+        )}
         <ul className="aioa-upgrade-points">
           <li>190+ Supported languages</li>
           <li>12 Accessibility Profiles</li>
@@ -57,7 +67,7 @@ export const UpgradeBanner = ({ upgradeHref }) => (
           </svg>
           <span className="visually-hidden">(opens in a new tab)</span>
         </a>
-        <small>10-day free trial &middot; Cancel anytime</small>
+        {!expired && <small>10-day free trial &middot; Cancel anytime</small>}
       </div>
     </div>
     <p className="aioa-upgrade-note">
