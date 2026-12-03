@@ -11,7 +11,7 @@
  *      After a website was sent for registration it is not sent again for 10 minutes
  *      (localStorage "aioa-registered:<website>"), not on Try again and not after a reload.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Page, useNotification } from '@strapi/strapi/admin';
 
 import { aioaStyles } from './styles';
@@ -61,7 +61,7 @@ export const SettingsPage = () => {
   const [tab, setTab] = useState('appearance');
   const [saving, setSaving] = useState(false);
   const [score, setScore] = useState({ view: 'idle' });
-  const [dashboardBusy, setDashboardBusy] = useState(false);
+  const [dashboardBusy, setDashboardBusy] = useState(''); // the Dashboard / Renew Plan button that is opening it
 
   const startedRef = useRef(false); // the page is loaded once (also under React StrictMode)
   const registerSentRef = useRef(false); // registerDomain was requested on this page
@@ -88,7 +88,7 @@ export const SettingsPage = () => {
     setView('error');
   }, []);
 
-  /* ---------- Dashboard button (paid plans) ---------- */
+  /* ---------- Dashboard (paid plan) and Renew Plan (expired paid plan) buttons ---------- */
 
   /** Point a tab at the link; when the browser blocked the tab, offer the link in a notification */
   const openIn = useCallback(
@@ -107,44 +107,52 @@ export const SettingsPage = () => {
   );
 
   /**
-   * The dashboard sign-in link is asked for only when "Dashboard" is clicked, on every click,
-   * never when the page loads (reference: assets/js/dashboard.js). The reference's server
-   * versions open a GET redirect route in the new tab; in Strapi the plugin routes need the
-   * admin's token, which a new tab can't send, so the link is asked for through the
-   * authenticated route (as in the reference's HTML version) while the new tab, opened inside
-   * the click so popup blockers allow it, says "Opening…".
+   * The dashboard sign-in link is asked for only when "Dashboard" or "Renew Plan" is clicked, on
+   * every click, never when the page loads (reference: assets/js/dashboard.js). An expired paid
+   * plan's "Renew Plan" buttons (banner and paid tab locks) open the same signed-in dashboard,
+   * where the plan is renewed. The reference's server versions open a GET redirect route in the
+   * new tab; in Strapi the plugin routes need the admin's token, which a new tab can't send, so
+   * the link is asked for through the authenticated route (as in the reference's HTML version)
+   * while the new tab, opened inside the click so popup blockers allow it, says "Opening…".
+   *
+   * source  which button was clicked (DashboardButton): that button shows "Opening…"
    */
-  const openDashboard = useCallback(() => {
-    if (dashboardBusy || !domain) return;
-    const win = window.open('', '_blank');
-    if (win) {
-      try {
-        win.document.title = 'Opening dashboard…';
-        win.document.body.style.cssText =
-          'font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#420083';
-        win.document.body.textContent = 'Opening your All in One Accessibility dashboard…';
-      } catch {
-        /* the new tab is not scriptable, the link still works */
-      }
-    }
-    setDashboardBusy(true);
-    api
-      .route('getDashboardLink', { url: domain })
-      .then((result) => {
-        const link = result && result.link;
-        // Only ever open an https link
-        if (!link || !/^https:\/\//i.test(link)) {
-          throw new Error((result && result.error) || 'Unable to load the dashboard link.');
+  const openDashboard = useCallback(
+    (source) => {
+      if (dashboardBusy || !domain) return;
+      const win = window.open('', '_blank');
+      if (win) {
+        try {
+          win.document.title = 'Opening dashboard…';
+          win.document.body.style.cssText =
+            'font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#420083';
+          win.document.body.textContent = 'Opening your All in One Accessibility dashboard…';
+        } catch {
+          /* the new tab is not scriptable, the link still works */
         }
-        openIn(win, link);
-      })
-      .catch((err) => {
-        if (win && !win.closed) win.close();
-        const reason = err instanceof RouteError ? errorText(err) : (err && err.message) || '';
-        toast('error', 'Could not open the dashboard', (reason ? reason + ' ' : '') + 'Please try again.');
-      })
-      .finally(() => setDashboardBusy(false));
-  }, [api, dashboardBusy, domain, openIn, toast]);
+      }
+      setDashboardBusy(source || 'dashboard');
+      api
+        .route('getDashboardLink', { url: domain })
+        .then((result) => {
+          const link = result && result.link;
+          // Only ever open an https link
+          if (!link || !/^https:\/\//i.test(link)) {
+            throw new Error((result && result.error) || 'Unable to load the dashboard link.');
+          }
+          openIn(win, link);
+        })
+        .catch((err) => {
+          if (win && !win.closed) win.close();
+          const reason = err instanceof RouteError ? errorText(err) : (err && err.message) || '';
+          toast('error', 'Could not open the dashboard', (reason ? reason + ' ' : '') + 'Please try again.');
+        })
+        .finally(() => setDashboardBusy(''));
+    },
+    [api, dashboardBusy, domain, openIn, toast],
+  );
+
+  const dashboard = useMemo(() => ({ open: openDashboard, busy: dashboardBusy }), [openDashboard, dashboardBusy]);
 
   /* ---------- Registration (at most once) ---------- */
 
@@ -198,7 +206,7 @@ export const SettingsPage = () => {
       openTabForPlan(paidPlan);
       setDirty(false);
       setView('settings');
-      // The Dashboard sign-in link is asked for only when the button is clicked (openDashboard)
+      // The dashboard sign-in link is asked for only when Dashboard / Renew Plan is clicked (openDashboard)
     },
     [openTabForPlan],
   );
@@ -395,9 +403,9 @@ export const SettingsPage = () => {
           {view === 'settings' && (
             <div id="settings_block">
               {isPaid ? (
-                <PaidBanner onDashboard={openDashboard} busy={dashboardBusy} />
+                <PaidBanner dashboard={dashboard} />
               ) : (
-                <UpgradeBanner upgradeHref={upgradeHref} expired={planExpired} />
+                <UpgradeBanner upgradeHref={upgradeHref} expired={planExpired} dashboard={dashboard} />
               )}
               <SiteLine domain={domain} />
 
@@ -437,6 +445,7 @@ export const SettingsPage = () => {
                     preview={preview}
                     upgradeHref={upgradeHref}
                     expired={planExpired}
+                    dashboard={dashboard}
                   />
                 </div>
 
@@ -454,6 +463,7 @@ export const SettingsPage = () => {
                     onRetry={() => loadScore(true)}
                     upgradeHref={upgradeHref}
                     expired={planExpired}
+                    dashboard={dashboard}
                   />
                 </div>
 

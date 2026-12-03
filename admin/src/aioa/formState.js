@@ -108,8 +108,18 @@ export const appearanceFrom = (result) => {
     iconType: oneOf(r.widget_icon_type || 'aioa-icon-type-1', ICON_TYPE_VALUES, 'aioa-icon-type-1'),
     iconSize: oneOf(r.widget_icon_size || 'aioa-default-icon', ICON_SIZE_VALUES, 'aioa-default-icon'),
     customSize: Number(r.is_widget_custom_size) === 1,
-    sizeCustom: String(wholeNumber(r.widget_icon_size_custom, '') || ''),
+    sizeCustom: exactSize(r.widget_icon_size_custom),
   };
+};
+
+/**
+ * Saved exact icon size kept within SIZE_MIN - SIZE_MAX (24 - 150 px): the API's default for a new
+ * website (20) and sizes saved before 24 px was the minimum load as 24, so they no longer fail the
+ * 24 - 150 px check on Save. Nothing saved (empty or 0) stays empty.
+ */
+const exactSize = (value) => {
+  const size = wholeNumber(value, null);
+  return size === null || size <= 0 ? '' : String(Math.min(Math.max(size, SIZE_MIN), SIZE_MAX));
 };
 
 /** Exact icon size rule: a whole number from SIZE_MIN to SIZE_MAX */

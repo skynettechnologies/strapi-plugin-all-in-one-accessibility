@@ -99,7 +99,7 @@ const ScoreCard = ({ values, sample }) => (
   </section>
 );
 
-export const ScoreTab = ({ locked, score, onRetry, upgradeHref, expired }) => {
+export const ScoreTab = ({ locked, score, onRetry, upgradeHref, expired, dashboard }) => {
   const sampleRef = useInert(locked);
   return (
     <div className={`aioa-lockable${locked ? ' is-locked' : ''}`}>
@@ -140,7 +140,9 @@ export const ScoreTab = ({ locked, score, onRetry, upgradeHref, expired }) => {
         {score.view === 'card' && <ScoreCard values={cardValues(score.data)} />}
       </div>
 
-      {locked && <LockOverlay lockId="score-lock" center upgradeHref={upgradeHref} expired={expired} />}
+      {locked && (
+        <LockOverlay lockId="score-lock" center upgradeHref={upgradeHref} expired={expired} dashboard={dashboard} />
+      )}
     </div>
   );
 };

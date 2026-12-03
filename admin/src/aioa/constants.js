@@ -34,13 +34,15 @@ export const POSITIONS = [
   ['bottom_right', 'Bottom right', 1, 1],
 ];
 
-// Icon sizes for desktop: [API value, label, preview diameter in px]
+// Icon sizes for desktop: [API value, label, size in px]
+// The sizes are the widget's own (Big 75 … Extra small 35 px). The page shows them under each
+// preset, draws each preview at that size and starts an exact size from it.
 export const ICON_SIZES = [
-  ['aioa-big-icon', 'Big', 84],
-  ['aioa-medium-icon', 'Medium', 74],
-  ['aioa-default-icon', 'Default', 64],
-  ['aioa-small-icon', 'Small', 54],
-  ['aioa-extra-small-icon', 'Extra small', 44],
+  ['aioa-big-icon', 'Big', 75],
+  ['aioa-medium-icon', 'Medium', 65],
+  ['aioa-default-icon', 'Default', 55],
+  ['aioa-small-icon', 'Small', 45],
+  ['aioa-extra-small-icon', 'Extra small', 35],
 ];
 
 // Widget size: [value, element id, label, css modifier, feature tiles in the outline]

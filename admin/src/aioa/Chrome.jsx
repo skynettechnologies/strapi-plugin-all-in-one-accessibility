@@ -3,7 +3,7 @@
  * (reference: views/partials/header, upgrade-banner, paid-banner, site-strip, tabs, settings/save-bar).
  */
 import { LOGO_PATH, TABS } from './constants';
-import { LockIcon, Logo, Spinner } from './Shared';
+import { DashboardButton, LockIcon, Logo, Spinner } from './Shared';
 
 export const Header = () => (
   <header className="aioa-header">
@@ -19,11 +19,29 @@ export const Header = () => (
   </header>
 );
 
+/** Arrow of the white banner buttons */
+const ArrowIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
 /**
  * Free plan: purple "Upgrade to Paid Plan" banner. An expired paid plan gets the same banner with
- * "Paid plan expired" texts (amber dot) and without the 10-day free trial line (reference: plan.js).
+ * "Paid plan expired" texts (amber dot) and "Renew Plan" instead of the trial link: it opens the
+ * dashboard signed in, where the plan is renewed (reference: upgrade-banner.ejs, plan.js).
+ *
+ * dashboard  {open(source), busy}, see DashboardButton
  */
-export const UpgradeBanner = ({ upgradeHref, expired }) => (
+export const UpgradeBanner = ({ upgradeHref, expired, dashboard }) => (
   <section id="free_plan_upgrade_block" className="aioa-upgrade" aria-labelledby="upgrade-title">
     <svg className="aioa-upgrade-watermark" viewBox="0 0 69 69" fill="#fff" aria-hidden="true" focusable="false">
       <path d={LOGO_PATH} />
@@ -37,7 +55,7 @@ export const UpgradeBanner = ({ upgradeHref, expired }) => (
         <h2 id="upgrade-title">{expired ? 'Your paid plan has expired' : 'With 24 Features'}</h2>
         {expired ? (
           <p>
-            Upgrade again to unlock <strong>100+ Premium Accessibility Features</strong>. Paid Features and
+            Renew your plan to unlock <strong>100+ Premium Accessibility Features</strong> again. Paid Features and
             Accessibility Score are locked until then.
           </p>
         ) : (
@@ -52,22 +70,24 @@ export const UpgradeBanner = ({ upgradeHref, expired }) => (
         </ul>
       </div>
       <div className="aioa-upgrade-cta">
-        <a href={upgradeHref} target="_blank" rel="noopener noreferrer" className="aioa-btn-white">
-          Upgrade to Paid Plan
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        {expired ? (
+          <DashboardButton
+            className="aioa-btn-white"
+            source="upgrade-banner"
+            dashboard={dashboard}
+            hint="(opens your dashboard in a new tab)"
           >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-          <span className="visually-hidden">(opens in a new tab)</span>
-        </a>
-        {!expired && <small>10-day free trial &middot; Cancel anytime</small>}
+            Renew Plan
+            <ArrowIcon />
+          </DashboardButton>
+        ) : (
+          <a href={upgradeHref} target="_blank" rel="noopener noreferrer" className="aioa-btn-white">
+            Upgrade to Paid Plan
+            <ArrowIcon />
+            <span className="visually-hidden">(opens in a new tab)</span>
+          </a>
+        )}
+        <small>{expired ? 'Renew from your dashboard' : <>10-day free trial &middot; Cancel anytime</>}</small>
       </div>
     </div>
     <p className="aioa-upgrade-note">
@@ -77,8 +97,8 @@ export const UpgradeBanner = ({ upgradeHref, expired }) => (
   </section>
 );
 
-/** Paid plan notice with the "Dashboard" button */
-export const PaidBanner = ({ onDashboard, busy }) => (
+/** Paid plan notice with the "Dashboard" button (dashboard: {open(source), busy}, see DashboardButton) */
+export const PaidBanner = ({ dashboard }) => (
   <section id="paid_plan_block" className="aioa-notice" aria-labelledby="paid-title">
     <div className="aioa-notice-body">
       <p className="aioa-tag is-success">Paid plan active</p>
@@ -86,25 +106,14 @@ export const PaidBanner = ({ onDashboard, busy }) => (
       <p>Manage features, accessibility reports and widget analytics from your dashboard.</p>
     </div>
     <div className="aioa-notice-action">
-      <button
-        type="button"
+      <DashboardButton
         className="aioa-btn aioa-btn-primary"
-        onClick={onDashboard}
-        disabled={busy}
-        aria-busy={busy || undefined}
+        source="paid-banner"
+        dashboard={dashboard}
+        hint="(opens in a new tab)"
       >
-        {busy ? (
-          <>
-            <Spinner />
-            <span>Opening…</span>
-          </>
-        ) : (
-          <>
-            Dashboard
-            <span className="visually-hidden">(opens in a new tab)</span>
-          </>
-        )}
-      </button>
+        Dashboard
+      </DashboardButton>
     </div>
   </section>
 );

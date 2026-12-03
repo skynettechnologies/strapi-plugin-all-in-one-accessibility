@@ -72,8 +72,45 @@ export const useInert = (locked) => {
   return ref;
 };
 
-/** Free plan overlay over a paid tab (reference: views/partials/lock.ejs) */
-export const LockOverlay = ({ lockId, center, upgradeHref, expired }) => (
+/**
+ * "Dashboard" (paid plan) and "Renew Plan" (expired paid plan) buttons: open the dashboard
+ * signed in (openDashboard in SettingsPage.jsx; reference: assets/js/dashboard.js).
+ *
+ * source     which button this is; the button that is opening the dashboard shows "Opening…"
+ * dashboard  {open(source), busy}: busy is the source of the button that is opening it ('' = none)
+ * hint       screen reader text after the label
+ */
+export const DashboardButton = ({ className, source, dashboard, hint, children }) => {
+  const busy = dashboard.busy === source;
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => dashboard.open(source)}
+      disabled={busy}
+      aria-busy={busy || undefined}
+    >
+      {busy ? (
+        <>
+          <Spinner />
+          <span>Opening…</span>
+        </>
+      ) : (
+        <>
+          {children}
+          <span className="visually-hidden">{hint}</span>
+        </>
+      )}
+    </button>
+  );
+};
+
+/**
+ * Free plan overlay over a paid tab (reference: views/partials/lock.ejs): the free trial text and
+ * "Upgrade to Paid Plan". An expired paid plan gets the expired text and "Renew Plan" instead,
+ * which opens the dashboard signed in, where the plan is renewed (reference: plan.js).
+ */
+export const LockOverlay = ({ lockId, center, upgradeHref, expired, dashboard }) => (
   <div className={`aioa-lock${center ? ' is-center' : ''}`}>
     <div className="aioa-lock-card" role="group" aria-labelledby={`${lockId}-text`}>
       <span className="aioa-lock-icon" aria-hidden="true">
@@ -81,13 +118,24 @@ export const LockOverlay = ({ lockId, center, upgradeHref, expired }) => (
       </span>
       <p className="aioa-lock-text" id={`${lockId}-text`}>
         {expired
-          ? 'Your paid plan has expired. Upgrade to view all 100+ features again.'
+          ? 'Your paid plan has expired. Renew it to view all 100+ features again.'
           : 'Try a 10-day free trial to view all 100+ features.'}
       </p>
-      <a href={upgradeHref} target="_blank" rel="noopener noreferrer" className="aioa-btn aioa-btn-primary">
-        Upgrade to Paid Plan
-        <span className="visually-hidden">(opens in a new tab)</span>
-      </a>
+      {expired ? (
+        <DashboardButton
+          className="aioa-btn aioa-btn-primary"
+          source={lockId}
+          dashboard={dashboard}
+          hint="(opens your dashboard in a new tab)"
+        >
+          Renew Plan
+        </DashboardButton>
+      ) : (
+        <a href={upgradeHref} target="_blank" rel="noopener noreferrer" className="aioa-btn aioa-btn-primary">
+          Upgrade to Paid Plan
+          <span className="visually-hidden">(opens in a new tab)</span>
+        </a>
+      )}
     </div>
   </div>
 );

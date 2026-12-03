@@ -103,7 +103,8 @@ async function registerDomain(req) {
 }
 
 /**
- * "Dashboard" button: the dashboard sign-in link, "manage_domain" from check-website.
+ * "Dashboard" (paid plan) and "Renew Plan" (expired paid plan) buttons: the dashboard sign-in
+ * link, "manage_domain" from check-website.
  * Asked for only when the button is clicked, never when the page loads (reference: the HTML
  * version's getDashboardLink; the server versions' openDashboard redirect can't be used in
  * Strapi, see SettingsPage.jsx). Only the link is passed on; api_key and the rest of
@@ -156,7 +157,7 @@ async function getScanDetails(req) {
   // Alt Text Remediated comes from check-website (alt_count)
   const site = await post(config.AIOA_CHECK_WEBSITE_API, { domain: url });
 
-  return scoreSummary(Array.isArray(data) ? {} : data, site ? site.alt_count : null);
+  return scoreSummary(Array.isArray(data) ? {} : data, isObject(site) ? site.alt_count : null);
 }
 
 /* ======================================================================= */
@@ -259,7 +260,7 @@ async function waitForSettings(url, attempts = 3) {
  *   score       success_percentage, rounded, 0 - 99 (100 is shown as 99), labeled with AIOA_SCORE_LEVELS
  *   violations  fixed / total violations (summary)
  *   alt_text    images from check-website's alt_count (see altText())
- *   pages       scanned / selected pages
+ *   pages       scanned / all pages of the website (total_pages, as the dashboard and the PDF report show)
  * A check's total is its fixed plus its still open (total_error) violations.
  */
 function scoreSummary(data, altCount) {
@@ -304,7 +305,7 @@ function scoreSummary(data, altCount) {
     alt_text: altText(altCount),
     pages: {
       scanned: toInt(data.total_scan_pages),
-      total: toInt(data.total_selected_pages ?? data.total_pages ?? 0),
+      total: toInt(data.total_pages ?? data.total_selected_pages ?? 0),
     },
     last_scan: toStr(data.last_scan),
     report_url: /^https:\/\//i.test(reportUrl) ? reportUrl : '',
@@ -312,17 +313,17 @@ function scoreSummary(data, altCount) {
 }
 
 /**
- * Alt Text Remediated from check-website's alt_count. Only images with a missing alt tag
- * still need work:
- *   fixed  total_decorative_images + total_update_alt_text + total_other_images
- *   total  fixed + total_missing_alt_tag
+ * Alt Text Remediated from check-website's alt_count, the same figure as the dashboard:
+ *   fixed  total_decorative_images + total_update_alt_text (alt text remediated)
+ *   total  fixed + total_missing_alt_tag (still missing)
+ * total_other_images (images that already had alt text) is not counted.
  * No alt_count (check-website failed or sent none): 0 / 0.
  */
 function altText(altCount) {
   const count = isObject(altCount) ? altCount : {};
   const images = (key) => Math.max(0, toInt(count[key]));
 
-  const fixed = images('total_decorative_images') + images('total_update_alt_text') + images('total_other_images');
+  const fixed = images('total_decorative_images') + images('total_update_alt_text');
   return ratio(fixed, fixed + images('total_missing_alt_tag'));
 }
 

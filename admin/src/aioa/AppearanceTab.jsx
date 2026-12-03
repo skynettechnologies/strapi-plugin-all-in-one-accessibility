@@ -281,6 +281,23 @@ const IconTypeSection = ({ form, update }) => (
   </section>
 );
 
+/**
+ * "Set an exact size in pixels" switched on by the admin: an empty exact size starts from the
+ * selected preset's size in px (Big 75, Medium 65, Default 55, Small 45, Extra small 35).
+ * Switched off: the exact size's red mark is cleared.
+ */
+const customSizePatch = (form, on) => {
+  if (!on) return { customSize: false, sizeError: false };
+  const preset = ICON_SIZES.find(([value]) => value === form.iconSize);
+  return String(form.sizeCustom).trim() === '' && preset
+    ? { customSize: true, sizeCustom: String(preset[2]) }
+    : { customSize: true };
+};
+
+/**
+ * Preset sizes, each preview drawn at its own size (--d) with its size in px under the name,
+ * or an exact size in pixels (reference: views/partials/settings/icon-size.ejs).
+ */
 const IconSizeSection = ({ form, update, preview }) => (
   <section className="aioa-card" aria-labelledby="icon-size-title">
     <h2 id="icon-size-title">Icon size for desktop</h2>
@@ -292,7 +309,7 @@ const IconSizeSection = ({ form, update, preview }) => (
         id="custom-size-switcher"
         aria-controls="custom-size-controls select_icon_size"
         checked={form.customSize}
-        onChange={(e) => update(e.target.checked ? { customSize: true } : { customSize: false, sizeError: false })}
+        onChange={(e) => update(customSizePatch(form, e.target.checked))}
       />
       Set an exact size in pixels
     </label>
@@ -300,7 +317,7 @@ const IconSizeSection = ({ form, update, preview }) => (
     <fieldset className="aioa-fieldset widget-icon" id="select_icon_size" hidden={form.customSize}>
       <legend className="visually-hidden">Select icon size for desktop</legend>
       <div className="aioa-size-row">
-        {ICON_SIZES.map(([value, label, diameter]) => (
+        {ICON_SIZES.map(([value, label, px]) => (
           <div className="aioa-icon-option" key={value}>
             <input
               type="radio"
@@ -312,10 +329,12 @@ const IconSizeSection = ({ form, update, preview }) => (
               onChange={() => update({ iconSize: value })}
             />
             <label htmlFor={`edit-size-${slug(value)}`} className="aioa-icon-label">
-              <span className="aioa-icon" style={{ '--d': `${diameter}px` }}>
+              <span className="aioa-icon" style={{ '--d': `${Math.trunc(px)}px` }}>
                 <img src={preview} alt="" />
               </span>
-              <span className="aioa-icon-caption">{label}</span>
+              <span className="aioa-icon-caption">
+                {label} <small>{px}px</small>
+              </span>
             </label>
           </div>
         ))}

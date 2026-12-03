@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.1.6
+
+Synced with the latest All in One Accessibility reference (3 December 2026).
+
+### Changed
+
+- Expired paid plans show a **Renew Plan** button instead of "Upgrade to Paid Plan", on the upgrade
+  banner and on the locked Paid Features and Accessibility Score tabs. It opens the admin's dashboard
+  signed in (the same sign-in link as the paid plan's Dashboard button), where the plan is renewed.
+  The expired texts now say to renew: "Renew your plan to unlock 100+ Premium Accessibility Features
+  again", "Renew from your dashboard" under the button, and "Renew it to view all 100+ features
+  again" on the locks. Free plans keep "Upgrade to Paid Plan".
+- Icon size for desktop: the presets are drawn at the widget's own sizes (Big 75, Medium 65,
+  Default 55, Small 45, Extra small 35 px) and show their size in px under the name.
+- Switching on "Set an exact size in pixels" with an empty exact size fills it with the selected
+  preset's size in px.
+- README: Configuration now describes the settings page (its three tabs, the icon sizes, and what the
+  free, paid and expired plans show, including Dashboard and Renew Plan).
+
+### Fixed
+
+- Web Pages Scanned showed the scanned pages out of the selected pages (10 / 10). It now shows them
+  out of all the website's pages (10 / 37), as the dashboard and the PDF report do.
+- Alt Text Remediated also counted images that already had an alt text. It now counts the images
+  given an alt text or marked decorative, out of those plus the images still missing one, as the
+  dashboard does.
+- An exact icon size saved below 24 px, including the API's default of 20 px for a new website, now
+  loads as 24 px instead of failing the 24 - 150 px check on Save. A size above 150 px loads as
+  150 px; an empty or 0 size stays empty.
+
 ## 1.1.5
 
 Synced with the latest All in One Accessibility reference.
