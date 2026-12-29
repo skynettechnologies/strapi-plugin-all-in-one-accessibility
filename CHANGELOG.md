@@ -1,6 +1,19 @@
 # Changelog
 
-## 1.1.6
+## 1.1.7 - 2026-12-29
+
+### Changed
+
+- README: the supported Strapi versions are now exact (5.55.1 or later, tested on 5.55.1 and 5.68.0).
+- README: the demo link opens the Skynet Technologies website, which runs the widget.
+- README: corrected wrong, misspelled and duplicate names in the list of supported languages.
+- Change log: added the release date of every version. It now ships in the npm package.
+
+### Removed
+
+- 15 unused files: the old stylesheets in `assets/css` and 10 images in `assets/images`.
+
+## 1.1.6 - 2026-12-03
 
 Synced with the latest All in One Accessibility reference (3 December 2026).
 
@@ -16,8 +29,6 @@ Synced with the latest All in One Accessibility reference (3 December 2026).
   Default 55, Small 45, Extra small 35 px) and show their size in px under the name.
 - Switching on "Set an exact size in pixels" with an empty exact size fills it with the selected
   preset's size in px.
-- README: Configuration now describes the settings page (its three tabs, the icon sizes, and what the
-  free, paid and expired plans show, including Dashboard and Renew Plan).
 
 ### Fixed
 
@@ -30,7 +41,7 @@ Synced with the latest All in One Accessibility reference (3 December 2026).
   loads as 24 px instead of failing the 24 - 150 px check on Save. A size above 150 px loads as
   150 px; an empty or 0 size stays empty.
 
-## 1.1.5
+## 1.1.5 - 2026-12-02
 
 Synced with the latest All in One Accessibility reference.
 
@@ -51,7 +62,7 @@ Synced with the latest All in One Accessibility reference.
   saved), with "Paid plan expired" texts on the banner (amber dot, no free trial line) and on the locks.
 - Exact position direction after a refresh: now uses the reference's own rule (same results as 1.1.4).
 
-## 1.1.4
+## 1.1.4 - 2026-11-30
 
 ### Fixed
 
@@ -60,7 +71,7 @@ Synced with the latest All in One Accessibility reference.
   side as null and 0 px as 0; a side that holds 0 while the other side is empty now loads as the chosen
   side. Applies to the desktop position and the widget position for mobile. Offsets above 0 load as before.
 
-## 1.1.3
+## 1.1.3 - 2026-11-24
 
 ### Changed
 
@@ -71,7 +82,7 @@ Synced with the latest All in One Accessibility reference.
   "Free vs Pro", updated paid-app language counts, American Sign Language added to the paid features,
   Instant Live Site Translations: 160+ languages.
 
-## 1.1.2
+## 1.1.2 - 2026-11-23
 
 ### Fixed
 
@@ -83,7 +94,7 @@ Synced with the latest All in One Accessibility reference.
 - The plugin is now built and tested against React 18.3 and React Router 6.30 (`devDependencies`),
   the versions Strapi installs, instead of React 19 and React Router 7.
 
-## 1.1.1
+## 1.1.1 - 2026-11-19
 
 Synced with the latest All in One Accessibility reference.
 
@@ -106,7 +117,7 @@ Synced with the latest All in One Accessibility reference.
   (used only for the "Upgrade to Paid Plan" links).
 - Save validation now checks the exact position before the exact icon size, as in the reference.
 
-## 1.1.0
+## 1.1.0 - 2026-11-14
 
 Rebuilt the settings page from the new All in One Accessibility reference (README Version 26.10.27).
 
@@ -152,7 +163,7 @@ Rebuilt the settings page from the new All in One Accessibility reference (READM
 - `admin/src/pages/aioaStyles.js` (replaced by `admin/src/aioa/styles.js`) and the dark logo file
   (the header logo is now inline SVG).
 
-## 1.0.36
+## 1.0.36 - 2026-10-02
 
 Synced the settings page with the latest All in One Accessibility reference implementation.
 

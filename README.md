@@ -85,15 +85,15 @@ Strapi is a headless CMS, so the widget works with any frontend that uses Strapi
 
 ## Supported Languages (190+)
 
-English (USA), English (UK), English (Australian), English (Canadian), English (South Africa), Español, Español (Mexicano), Deutsch, عربى, Português, Português (Brazil), 日本語, Français, Italiano, Polski, Pусский, 中文, 中文 (Traditional), עִברִית, Magyar, Slovenčina, Suomenkieli, Türkçe, Ελληνικά, Latinus, Български, Català, Čeština, Dansk, Nederlands, हिंदी, Bahasa Indonesia, 한국인, Lietuvių, Bahasa Melayu, Norsk, Română, Slovenščina, Svenska, แบบไทย, Українська, Việt Nam, বাঙালি, සිංහල, አማርኛ, Hmoob, မြန်မာ, Eesti keel, latviešu, Cрпски, Hrvatski, ქართული, ʻŌlelo Hawaiʻi, Cymraeg, Cebuano, Samoa, Kreyòl ayisyen, Føroyskt, Crnogorski, Azerbaijani, Euskara, Tagalog, Galego, Norsk Bokmål, فارسی, ਪੰਜਾਬੀ, shqiptare, Hայերեն, অসমীয়া, Aymara, Bamanankan, беларускі, bosanski, Corsu, ދިވެހި, Esperanto, Eʋegbe, Frisian, guarani, ગુજરાતી, Hausa, íslenskur, Igbo, Gaeilge, basa jawa, ಕನ್ನಡ, қазақ, ខ្មែរ, Kinyarwanda, Kurdî, Кыргызча, ພາສາລາວ, Lingala, Luganda, lëtzebuergesch, македонски, Malagasy, മലയാളം, Malti, Maori, मराठी, Монгол, नेपाली, Sea, ଓଡିଆ, Afaan Oromoo, پښتو, Runasimi, संस्कृत, Gàidhlig na h-Alba, Sesotho, Shona, سنڌي, Soomaali, basa Sunda, kiswahili, тоҷикӣ, தமிழ், Татар, తెలుగు, ትግሪኛ, Tsonga, Türkmenler, Ride, اردو, ئۇيغۇر, o'zbek, isiXhosa, יידיש, Yoruba, Zulu, भोजपुरी, डोगरी, कोंकणी, Kurdî, Krio, मैथिली, Meiteilon, Mizo tawng, Sepedi, Ilocano, دری
+English (USA), English (UK), English (Australian), English (Canadian), English (South Africa), Español, Español (Mexicano), Deutsch, العربية, Português, Português (Brazil), 日本語, Français, Italiano, Polski, Русский, 中文, 中文 (Traditional), עִברִית, Magyar, Slovenčina, Suomi, Türkçe, Ελληνικά, Latina, Български, Català, Čeština, Dansk, Nederlands, हिंदी, Bahasa Indonesia, 한국어, Lietuvių, Bahasa Melayu, Norsk, Română, Slovenščina, Svenska, ไทย, Українська, Tiếng Việt, বাংলা, සිංහල, አማርኛ, Hmoob, မြန်မာ, Eesti keel, latviešu, Српски, Hrvatski, ქართული, ʻŌlelo Hawaiʻi, Cymraeg, Cebuano, Gagana Samoa, Kreyòl ayisyen, Føroyskt, Crnogorski, Azerbaijani, Euskara, Tagalog, Galego, Norsk Bokmål, فارسی, ਪੰਜਾਬੀ, shqip, Հայերեն, অসমীয়া, Aymara, Bamanankan, беларуская, bosanski, Corsu, ދިވެހި, Esperanto, Eʋegbe, Frisian, guarani, ગુજરાતી, Hausa, íslenska, Igbo, Gaeilge, basa jawa, ಕನ್ನಡ, қазақ, ខ្មែរ, Kinyarwanda, Kurdî (Kurmancî), Кыргызча, ພາສາລາວ, Lingala, Luganda, lëtzebuergesch, македонски, Malagasy, മലയാളം, Malti, Maori, मराठी, Монгол, नेपाली, Chichewa, ଓଡ଼ିଆ, Afaan Oromoo, پښتو, Runasimi, संस्कृत, Gàidhlig na h-Alba, Sesotho, Shona, سنڌي, Soomaali, basa Sunda, kiswahili, тоҷикӣ, தமிழ், Татар, తెలుగు, ትግርኛ, Tsonga, Türkmençe, Twi, اردو, ئۇيغۇر, o'zbek, isiXhosa, יידיש, Yoruba, Zulu, भोजपुरी, डोगरी, कोंकणी, کوردی (سۆرانی), Krio, मैथिली, Meiteilon, Mizo tawng, Sepedi, Ilocano, دری
 
 ## Prerequisites
 
-- Strapi 5
+- Strapi 5.55.1 or later (Strapi 5 only)
 - A Node.js version supported by your Strapi 5 release (the plugin's server part uses Node's built-in `fetch`)
 - Outbound HTTPS from the Strapi server to `ada.skynettechnologies.us` and `skynetaccessibilityscan.com`
 
-- Tested and verified on Strapi 5.62.0
+- Tested and verified on Strapi 5.55.1 (minimum) and 5.68.0 (latest)
 
 ## Installation
 
@@ -234,7 +234,7 @@ Configure the widget from the Strapi admin panel.
 
 ## Demo
 
-**Demo URL:** <https://strapi.skynettechnologies.us/>
+**Demo URL:** <https://www.skynettechnologies.com/>
 
 See how the widget performs with improved accessibility features:
 
